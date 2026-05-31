@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle del Inmueble - Sistema Inmobiliario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    
+    <a href="/inmuebles/" class="btn btn-outline-secondary mb-3">&laquo; Volver al listado</a>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-info shadow-sm">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if current_user.is_authenticated %}
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+            <h2 class="mb-0">
+                {{ inmueble.tipo }} en {{ inmueble.direccion }} 
+                <span class="badge bg-warning text-dark fs-6 align-middle">Modo Gestión</span>
+            </h2>
+            
+            <form action="/inmuebles/{{ safe_oid }}/delete" method="POST" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este inmueble permanentemente? No se podrá deshacer.');">
+                <button type="submit" class="btn btn-danger">Eliminar Inmueble</button>
+            </form>
+        </div>
+
+        <div class="card mb-4 bg-white shadow-sm">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted small fw-bold">Descripción Comercial Registrada:</h6>
+                <p class="mb-0 text-dark italic">"{{ inmueble.descripcion }}"</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-4">
+                {% if not contratos %}
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-warning text-dark"><strong>Nuevo Contrato de Alquiler</strong></div>
+                        <div class="card-body">
+                            <form action="/inmuebles/{{ safe_oid }}/add_contrato" method="POST">
+                                <div class="mb-3">
+                                    <label class="form-label">Nombre del Inquilino</label>
+                                    <input type="text" name="edInquilino" class="form-control" placeholder="Ej: Juan Pérez" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Fecha de Inicio</label>
+                                    <input type="date" name="edFecha" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Fianza (€)</label>
+                                    <input type="number" name="edFianza" class="form-control" step="0.01" min="0" placeholder="Ej: 1500" required>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100">Registrar Alquiler</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning shadow-sm border-warning">
+                        <h5 class="alert-heading">Inmueble Alquilado</h5>
+                        <p class="mb-0 small">Este piso ya cuenta con un contrato en vigor. No se pueden registrar nuevos inquilinos simultáneos.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white">Historial de Alquileres / Contratos</div>
+                    <ul class="list-group list-group-flush">
+                        {% if contratos %}
+                            {% for contrato in contratos %}
+                                <li class="list-group-item p-3">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Inquilino: {{ contrato.inquilino }}</strong>
+                                        <span class="badge bg-light text-dark">Fianza: {{ contrato.fianza }} €</span>
+                                    </div>
+                                    <small class="text-muted d-block mt-1">Fecha de formalización: {{ contrato.fecha_inicio }}</small>
+                                </li>
+                            {% endfor %}
+                        {% else %}
+                            <li class="list-group-item text-muted p-4 text-center">Este inmueble no cuenta con ningún contrato de arrendamiento registrado.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-danger text-white"><strong>Reportar Avería o Incidencia</strong></div>
+                    <div class="card-body">
+                        <form action="/inmuebles/{{ safe_oid }}/add_incidencia" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Descripción del problema técnico</label>
+                                <textarea name="edDescripcion" class="form-control" rows="3" placeholder="Ej: Pérdida de presión en la caldera o rotura de cristal..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100">Registrar Incidencia</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow-sm border-danger">
+                    <div class="card-header bg-white text-danger border-danger"><strong>Registro de Estado de Mantenimiento</strong></div>
+                    <ul class="list-group list-group-flush">
+                        {% if incidencias %}
+                            {% for incidencia in incidencias %}
+                                <li class="list-group-item p-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <span class="badge bg-danger me-2">{{ incidencia.estado }}</span>
+                                            <strong>{{ incidencia.descripcion }}</strong>
+                                        </div>
+                                        <small class="text-muted">{{ incidencia.fecha_reporte }}</small>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        {% else %}
+                            <li class="list-group-item text-muted p-4 text-center">No se han registrado incidencias de mantenimiento en esta propiedad. Todo está al día.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <h2 class="mb-4 text-primary">{{ inmueble.tipo }} en {{ inmueble.direccion }}</h2>
+        
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5 text-center bg-white rounded">
+                <span class="text-uppercase text-muted tracking-wider small d-block mb-2">Precio de Alquiler</span>
+                <h1 class="display-3 text-success fw-bold mb-3">
+                    {{ inmueble.precio_mensual }} € <small class="text-muted fs-4">/ mes</small>
+                </h1>
+                
+                <p class="lead text-secondary max-w-md mx-auto mb-4">
+                    {{ inmueble.descripcion }}
+                </p>
+                
+                <div class="py-3 bg-light rounded-3 my-4 max-w-sm mx-auto">
+                    <div class="row text-center">
+                        <div class="col-6 border-end">
+                            <span class="d-block text-muted small">Tipología</span>
+                            <strong>{{ inmueble.tipo }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="d-block text-muted small">Estado</span>
+                            {% if contratos %}
+                                <strong class="text-danger">Alquilado</strong>
+                            {% else %}
+                                <strong class="text-success">Disponible</strong>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="w-25 mx-auto my-4">
+                
+                <p class="text-muted mb-0">
+                    ¿Deseas realizar una visita o consultar las condiciones específicas del arrendamiento?
+                </p>
+                <p class="text-muted fw-bold">
+                    Ponte en contacto con nuestro equipo comercial a través de la oficina central.
+                </p>
+                
+                <div class="mt-4">
+                    <a href="/inmuebles/" class="btn btn-primary px-4 shadow-sm">Volver al catálogo general</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+
+<footer class="text-center text-muted py-4 mt-5 border-top small">
+    Plataforma de Gestión Inmobiliaria Académica &copy; 2026
+</footer>
+
+</body>
+</html>

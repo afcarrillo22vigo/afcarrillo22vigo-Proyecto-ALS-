@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inmobiliaria - Gestión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5"> <h1 class="mb-4">Gestión de Inmuebles</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-info">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-md-4">
+            
+            {% if current_user.is_authenticated %}
+                <div class="card mb-3">
+                    <div class="card-body bg-light text-center">
+                        <p class="mb-2">Agente: <strong>{{ current_user.email }}</strong></p>
+                        <a href="/auth/logout" class="btn btn-sm btn-danger">Cerrar Sesión</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-primary text-white">Añadir Inmueble</div>
+                    <div class="card-body">
+                        <form action="/inmuebles/add" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Dirección</label>
+                                <input type="text" name="edDireccion" class="form-control" placeholder="Ej: Calle Gran Vía 12">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo</label>
+                                <select name="edTipo" class="form-select">
+                                    <option value="Piso">Piso</option>
+                                    <option value="Casa">Casa</option>
+                                    <option value="Local">Local Comercial</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Precio Mensual (€)</label>
+                                <input type="number" name="edPrecio" class="form-control" step="0.01" min=0 placeholder="Ej: 850.50">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descripción Comercial</label>
+                                <textarea name="edDescripcion" class="form-control" rows="3" placeholder="Ej: Impresionante ático luminoso con terraza de 20m2 y reformas recientes..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Guardar</button>
+                        </form>
+                    </div>
+                </div>
+
+            {% else %}
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">Acceso Agentes</div>
+                    <div class="card-body">
+                        <form action="/auth/login" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="edEmail" class="form-control" placeholder="tu@email.com">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Contraseña</label>
+                                <input type="password" name="edPassword" class="form-control">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Entrar / Registrarse</button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+
+            </div>
+        
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-dark text-white">Inmuebles Disponibles</div>
+                <ul class="list-group list-group-flush">
+                    {% if inmuebles_data %}
+                        {% for inm, safe_oid in inmuebles_data %}
+                            <a href="/inmuebles/{{ safe_oid }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ inm.tipo }}</strong> en {{ inm.direccion }}
+                                </div>
+                                <span class="badge bg-success rounded-pill">{{ inm.precio_mensual }} €</span>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <li class="list-group-item text-muted">No hay inmuebles registrados todavía.</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div> 
+    </div>
+</div>
+
+</body>
+</html>
